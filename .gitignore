@@ -1,0 +1,6 @@
+/target/
+/data/
+/voltlog-db*
+/.idea/
+/.vscode/
+*.iml
