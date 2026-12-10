@@ -47,6 +47,20 @@ public class ExportController {
 
     private String escapeCsv(String value) {
         if (value == null) return "";
+        if (startsWithSpreadsheetFormula(value)) {
+            value = "'" + value;
+        }
         return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    private boolean startsWithSpreadsheetFormula(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char character = value.charAt(i);
+            if (Character.isWhitespace(character) || Character.isISOControl(character)) {
+                continue;
+            }
+            return character == '=' || character == '+' || character == '-' || character == '@';
+        }
+        return false;
     }
 }
