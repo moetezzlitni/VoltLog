@@ -69,4 +69,32 @@ class ExportControllerTest {
 
         assertTrue(csv.contains("\"Station, \"\"Central\"\"\""));
     }
+
+    @Test
+    void neutralizesEverySupportedFormulaPrefixAfterWhitespaceAndControls() {
+        ChargeSessionRepository charges = mock(ChargeSessionRepository.class);
+        TripRepository trips = mock(TripRepository.class);
+
+        ChargeSession charge = new ChargeSession();
+        charge.setDate(LocalDate.of(2026, 12, 12));
+        charge.setKwhAdded(1.0);
+        charge.setCost(1.0);
+        charge.setChargerType(ChargerType.AC);
+        charge.setLocation("+SUM(1,2)");
+
+        Trip trip = new Trip();
+        trip.setDate(LocalDate.of(2026, 12, 12));
+        trip.setDistanceKm(1.0);
+        trip.setEnergyUsedKwh(1.0);
+        trip.setNotes("\t-1+2");
+
+        when(charges.findAllByOrderByDateDesc()).thenReturn(List.of(charge));
+        when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip));
+
+        String csv = new ExportController(charges, trips).exportCsv().getBody();
+
+        assertTrue(csv.contains("\"'+SUM(1,2)\""));
+        assertTrue(csv.contains("\"'\\t-1+2\""));
+    }
+
 }
