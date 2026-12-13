@@ -94,7 +94,7 @@ class ExportControllerTest {
         String csv = new ExportController(charges, trips).exportCsv().getBody();
 
         assertTrue(csv.contains("\"'+SUM(1,2)\""));
-        assertTrue(csv.contains("\"'\\t-1+2\""));
+        assertTrue(csv.contains("\"'\t-1+2\""));
     }
 
 }
