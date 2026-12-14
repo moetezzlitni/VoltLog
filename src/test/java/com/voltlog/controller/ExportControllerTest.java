@@ -39,7 +39,7 @@ class ExportControllerTest {
         trip.setNotes("@SUM(1,2)");
 
         when(charges.findAllByOrderByDateDesc()).thenReturn(List.of(charge));
-        when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip));
+        when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip, multilineTrip));
 
         ResponseEntity<String> response = new ExportController(charges, trips).exportCsv();
 
@@ -88,6 +88,12 @@ class ExportControllerTest {
         trip.setEnergyUsedKwh(1.0);
         trip.setNotes("\t-1+2");
 
+        Trip multilineTrip = new Trip();
+        multilineTrip.setDate(LocalDate.of(2026, 12, 11));
+        multilineTrip.setDistanceKm(2.0);
+        multilineTrip.setEnergyUsedKwh(0.5);
+        multilineTrip.setNotes("\r\n@SUM(1,2)");
+
         when(charges.findAllByOrderByDateDesc()).thenReturn(List.of(charge));
         when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip));
 
@@ -95,6 +101,7 @@ class ExportControllerTest {
 
         assertTrue(csv.contains("\"'+SUM(1,2)\""));
         assertTrue(csv.contains("\"'\t-1+2\""));
+        assertTrue(csv.contains("\"'\r\n@SUM(1,2)\""));
     }
 
 }
