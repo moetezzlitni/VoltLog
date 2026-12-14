@@ -95,7 +95,7 @@ class ExportControllerTest {
         multilineTrip.setNotes("\r\n@SUM(1,2)");
 
         when(charges.findAllByOrderByDateDesc()).thenReturn(List.of(charge));
-        when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip));
+        when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip, multilineTrip));
 
         String csv = new ExportController(charges, trips).exportCsv().getBody();
 
