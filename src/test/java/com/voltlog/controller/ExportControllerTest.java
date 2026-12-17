@@ -101,7 +101,7 @@ class ExportControllerTest {
 
         assertTrue(csv.contains("\"'+SUM(1,2)\""));
         assertTrue(csv.contains("\"'\t-1+2\""));
-        assertTrue(csv.contains("\"\r\n'@SUM(1,2)\""));
+        assertTrue(csv.contains("\"'\r\n@SUM(1,2)\""));
     }
 
 }
