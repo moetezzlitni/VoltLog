@@ -30,7 +30,7 @@ class ExportControllerTest {
         charge.setKwhAdded(12.5);
         charge.setCost(4.2);
         charge.setChargerType(ChargerType.AC);
-        charge.setLocation("  =HYPERLINK(\\"https://example.com\\")");
+        charge.setLocation("  =HYPERLINK(\"https://example.com\")");
 
         Trip trip = new Trip();
         trip.setDate(LocalDate.of(2026, 12, 9));
@@ -46,8 +46,8 @@ class ExportControllerTest {
         assertEquals(MediaType.parseMediaType("text/csv; charset=UTF-8"), response.getHeaders().getContentType());
         assertTrue(response.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION)
                 .contains("attachment; filename=voltlog-export.csv"));
-        assertTrue(response.getBody().contains("\\"'  =HYPERLINK(\\"\\"https://example.com\\"\\")\\""));
-        assertTrue(response.getBody().contains("\\"'@SUM(1,2)\\""));
+        assertTrue(response.getBody().contains("\"'  =HYPERLINK(\"\"https://example.com\"\")\""));
+        assertTrue(response.getBody().contains("\"'@SUM(1,2)\""));
     }
 
     @Test
@@ -60,14 +60,14 @@ class ExportControllerTest {
         charge.setKwhAdded(8.0);
         charge.setCost(2.0);
         charge.setChargerType(ChargerType.DC);
-        charge.setLocation("Station, \\"Central\\"");
+        charge.setLocation("Station, \"Central\"");
 
         when(charges.findAllByOrderByDateDesc()).thenReturn(List.of(charge));
         when(trips.findAllByOrderByDateDesc()).thenReturn(List.of());
 
         String csv = new ExportController(charges, trips).exportCsv().getBody();
 
-        assertTrue(csv.contains("\\"Station, \\"\\"Central\\"\\"\\""));
+        assertTrue(csv.contains("\"Station, \"\"Central\"\"\""));
     }
 
     @Test
@@ -86,22 +86,22 @@ class ExportControllerTest {
         trip.setDate(LocalDate.of(2026, 12, 12));
         trip.setDistanceKm(1.0);
         trip.setEnergyUsedKwh(1.0);
-        trip.setNotes("\\t-1+2");
+        trip.setNotes("\t-1+2");
 
         Trip multilineTrip = new Trip();
         multilineTrip.setDate(LocalDate.of(2026, 12, 11));
         multilineTrip.setDistanceKm(2.0);
         multilineTrip.setEnergyUsedKwh(0.5);
-        multilineTrip.setNotes("\\r\\n@SUM(1,2)");
+        multilineTrip.setNotes("\r\n@SUM(1,2)");
 
         when(charges.findAllByOrderByDateDesc()).thenReturn(List.of(charge));
         when(trips.findAllByOrderByDateDesc()).thenReturn(List.of(trip, multilineTrip));
 
         String csv = new ExportController(charges, trips).exportCsv().getBody();
 
-        assertTrue(csv.contains("\\"'+SUM(1,2)\\""));
-        assertTrue(csv.contains("\\"'\\t-1+2\\""));
-        assertTrue(csv.contains("\\"'\\r\\n@SUM(1,2)\\""));
+        assertTrue(csv.contains("\"'+SUM(1,2)\""));
+        assertTrue(csv.contains("\"'\t-1+2\""));
+        assertTrue(csv.contains("\"\r\n'@SUM(1,2)\""));
     }
 
 }
